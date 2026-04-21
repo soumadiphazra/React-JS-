@@ -4,7 +4,8 @@ import ResturantCard from "./Resturant";
 let res;
 const Body = () => {
 
-    const [resList, setResObj] = useState(resObj);
+    const [resList, setResObj] = useState([]);
+    const [filteredList, setFilteredList] = useState([]);
     const [search, setSearch] = useState("");
     useEffect(() => {
         const data = handleFatchData();
@@ -15,6 +16,7 @@ const Body = () => {
         const json = await data.json();
         const res = json.data.cards[1].card.card.gridElements.infoWithStyle.restaurants;
         setResObj(res);
+        setFilteredList(res);
     }
 
     return (
@@ -23,8 +25,8 @@ const Body = () => {
                 <input type="text" className="search-box" placeholder="Search" value={search} onChange={(e) => { setSearch(e.target.value); }} />
                 <button className="search-btn" onClick={() => {
                     console.log("clicked");
-                    let fgggg = resList.filter((res) => res.info.name.includes(search));
-                    setResObj(fgggg);
+                    let fgggg = resList.filter((res) => res.info.name.toLowerCase().includes(search.toLocaleLowerCase()));
+                    setFilteredList(fgggg);
                 }}>Search</button>
             </div>
             <div className="filter">
@@ -37,7 +39,7 @@ const Body = () => {
             </div>
             <div className="resturant-container">
                 {
-                    resList?.map((res) => {
+                    filteredList?.map((res) => {
                         if (!res?.info) return null; // Skip rendering if info is missing
                         return <ResturantCard key={res.info.id} resName={res.info} />;
                     })
